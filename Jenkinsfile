@@ -10,7 +10,6 @@ pipeline {
     }
 
     stages {
-
         // 1. Checkout source code
         stage('Checkout') {
             steps {
@@ -162,17 +161,16 @@ pipeline {
             }
         }
 
-        
-// 11. Create and push Git tag
-stage('Create Git Tag') {
-    steps {
-        withCredentials([
+        // 11. Create and push Git tag
+        stage('Create Git Tag') {
+            steps {
+                withCredentials([
             string(
                 credentialsId: 'github-tag-token',
                 variable: 'GIT_TOKEN'
             )
         ]) {
-            sh '''
+                    sh '''
                 set -e
                 set +x
 
@@ -189,10 +187,9 @@ stage('Create Git Tag') {
 
                 echo "Git tag pushed: $tag"
             '''
+                }
+            }
         }
-    }
-}
-
     }
 
     post {
