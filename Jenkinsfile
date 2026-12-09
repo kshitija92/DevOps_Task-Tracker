@@ -162,35 +162,37 @@ pipeline {
             }
         }
 
-        // 11. Create and push Git tag
-        stage('Create Git Tag') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'github-tag-token',
-                        usernameVariable: 'GIT_USERNAME',
-                        passwordVariable: 'GIT_TOKEN'
-                    )
-                ]) {
-                    sh '''
-                        set -e
+        
+// 11. Create and push Git tag
+stage('Create Git Tag') {
+    steps {
+        withCredentials([
+            string(
+                credentialsId: 'github-tag-token',
+                variable: 'GIT_TOKEN'
+            )
+        ]) {
+            sh '''
+                set -e
+                set +x
 
-                        tag="v${IMAGE_TAG}"
+                tag="v${IMAGE_TAG}"
 
-                        git config user.name "Jenkins"
-                        git config user.email "jenkins@localhost"
+                git config user.name "Jenkins"
+                git config user.email "jenkins@localhost"
 
-                        git tag -a "$tag" -m "Jenkins build ${BUILD_NUMBER} - ${APP_VERSION}"
+                git tag -a "$tag" -m "Jenkins build ${BUILD_NUMBER} - ${APP_VERSION}"
 
-                        encoded=$(printf '%s' "${GIT_USERNAME}:${GIT_TOKEN}" | base64 | tr -d '\\n')
+                encoded=$(printf '%s' "kshitija92:${GIT_TOKEN}" | base64 | tr -d '\\n')
 
-                        git -c http.extraheader="AUTHORIZATION: basic ${encoded}" push origin "$tag"
+                git -c http.extraheader="AUTHORIZATION: basic ${encoded}" push origin "$tag"
 
-                        echo "Git tag pushed: $tag"
-                    '''
-                }
-            }
+                echo "Git tag pushed: $tag"
+            '''
         }
+    }
+}
+
     }
 
     post {
